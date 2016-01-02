@@ -19,6 +19,10 @@ lypack install github.com/openlilylib/scholarly # install from git repository, m
 lypack install github.com/openlilylib/scholarly@0.3 # install from git repository, specific tag/branch
 lypack install openlilylib/lilyjazz@0.1 # install a specific version from Github
 
+lypack show openlilylib/lilyjazz # show path of latest installed version of lilyjazz
+
+lypack uninstall openlilylib/lilyjazz # uninstall lilyjazz (ask for version?)
+
 # installing dependencies from file
 lypack resolve myfile.ly
 ```
