@@ -1,30 +1,30 @@
-## Lypack - the Lilypond Package Manager
+## lyp - the Lilypond Package Manager
 
 #### User interface:
 
 ```bash
 # lilypond installation
-lypack install lilypond # install latest stable version of lilypond
-lypack install lilypond@unstable # install latest unstable version of lilypond
-lypack install lilypond@2.19.3 # install specific version of lilypond
-lypack uninstall lilypond # if multiple versions exist, ask which version to remove
-lypack uninstall lilypond --all # remove all versions of lilypond
-lypack list lilypond # list all installed versions of lilypond
-lypack search lilypond # list all remotely available versions of lilypond
-lypack use lilypond@2.19.3 # use specific installed version of lilypond (sets ~/bin/lydown symlink)
+lyp install lilypond # install latest stable version of lilypond
+lyp install lilypond@unstable # install latest unstable version of lilypond
+lyp install lilypond@2.19.3 # install specific version of lilypond
+lyp uninstall lilypond # if multiple versions exist, ask which version to remove
+lyp uninstall lilypond --all # remove all versions of lilypond
+lyp list lilypond # list all installed versions of lilypond
+lyp search lilypond # list all remotely available versions of lilypond
+lyp use lilypond@2.19.3 # use specific installed version of lilypond (sets ~/bin/lydown symlink)
 
 # lilypond packages
-lypack install git://github.com/openlilylib/scholarly.git # install from git repository
-lypack install github.com/openlilylib/scholarly # install from git repository, maybe?
-lypack install github.com/openlilylib/scholarly@0.3 # install from git repository, specific tag/branch
-lypack install openlilylib/lilyjazz@0.1 # install a specific version from Github
+lyp install git://github.com/openlilylib/scholarly.git # install from git repository
+lyp install github.com/openlilylib/scholarly # install from git repository, maybe?
+lyp install github.com/openlilylib/scholarly@0.3 # install from git repository, specific tag/branch
+lyp install openlilylib/lilyjazz@0.1 # install a specific version from Github
 
-lypack show openlilylib/lilyjazz # show path of latest installed version of lilyjazz
+lyp show openlilylib/lilyjazz # show path of latest installed version of lilyjazz
 
-lypack uninstall openlilylib/lilyjazz # uninstall lilyjazz (ask for version?)
+lyp uninstall openlilylib/lilyjazz # uninstall lilyjazz (ask for version?)
 
 # installing dependencies from file
-lypack resolve myfile.ly
+lyp resolve myfile.ly
 ```
 
 Including packages in a lilypond file:
@@ -37,31 +37,31 @@ Including packages in a lilypond file:
 The <code>resolve</code> command is used to automatically install the correct lilypond version and all required packages by parsing the lilypond file, intercepting all <\resolve> commands and the lilypond <code>\version</code>, make sure the right versions of lilypond and all packages are installed, then invoke the right version of lilypond:
 
 ```bash
-lypack compile test.ly
+lyp compile test.ly
 ```
 
 #### Developer interface
 
-The package repository should include a <code>package.ly</code> file. That file will in turn will be loaded by lypack whenever the user looks for it. Of course, this file can include other files in the same repository.
+The package repository should include a <code>package.ly</code> file. That file will in turn will be loaded by lyp whenever the user looks for it. Of course, this file can include other files in the same repository.
 
 Fonts to be installed should be placed in a <code>fonts</code> directory. More fonts functionality to be discussed further in the future.
 
-So when installing, lypack should:
+So when installing, lyp should:
 
 - Clone the repository into a temporary directory.
 - Parse the package's files (see below), parse any <code>\require</code> calls, and install the required dependencies (recursively).
-- Copy the package files into <code>~/.lypack/packages/&lt;package-name&gt;@&lt;version@gt;</code>
+- Copy the package files into <code>~/.lyp/packages/&lt;package-name&gt;@&lt;version@gt;</code>
 
 For details on package loading see below.
 
-#### How lypack will hook into lilypond
+#### How lyp will hook into lilypond
 
 1.  ~~Hook on init:~~
 
-~~Lypack will need to hook into <code>share/lilypond/current/ly/init.ly</code>, inserting the following before the call to <code>\maininput</code> that processes the user's source files:~~
+~~Lyp will need to hook into <code>share/lilypond/current/ly/init.ly</code>, inserting the following before the call to <code>\maininput</code> that processes the user's source files:~~
 
 ```lilypond
-\include ".lypack/loader.ly"
+\include ".lyp/loader.ly"
 ```
 
 ~~The <code>loader.ly</code> file should define the <code>\require</code> command, which loads a package.~~
@@ -70,7 +70,7 @@ For details on package loading see below.
 
 If we're using a wrapper anyway (i.e. to invoke Lilypond), this technique should be preferred because a) we don't need to modify any lilypond installation file; and b) we can create a custom loader file that contains a map of all package versions to be loaded by \require.
 
-Lypack creates a temporary wrapper that defines the dependencies and the <code>\require</code> command, then includes the user's file.
+Lyp creates a temporary wrapper that defines the dependencies and the <code>\require</code> command, then includes the user's file.
 
 #### How packages are loaded
 
@@ -99,9 +99,9 @@ The lilypond wrapper script performs the following action:
   ; using \loadPackage, either in user files or in package files (for
   ; transitive dependencies).
   (define package-refs (make-hash-table))
-  (hash-set! package-refs "lilyjazz@>=0.3" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1/package.ly")
-  (hash-set! package-refs "lilyjazz@>~>0.4" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1/package.ly")
-  (hash-set! package-refs "ohlala@>=0.3" "/Users/sharon/.lypack/packages/ohlala@0.2/package.ly")
+  (hash-set! package-refs "lilyjazz@>=0.3" "/Users/sharon/.lyp/packages/lilyjazz@0.4.1/package.ly")
+  (hash-set! package-refs "lilyjazz@>~>0.4" "/Users/sharon/.lyp/packages/lilyjazz@0.4.1/package.ly")
+  (hash-set! package-refs "ohlala@>=0.3" "/Users/sharon/.lyp/packages/ohlala@0.2/package.ly")
   
   ; package-loaded is hash table used for tracking loaded packages, so each
   ; package is loaded only once.
@@ -146,33 +146,31 @@ Resolving the correct version to use for each dependency can become quite a comp
 
 #### How different versions of lilypond are managed
 
-Lypack downloads and installs the relevant files for each version of lilypond into a separate directory, e.g. <code>~/lypack/packages/lilypond/2.19.31</code>. Once the files downloaded and copied, lypack creates a wrapper script at <code>~/bin/lilypond</code> (or any appropriate place depending on the OS).
+Lyp downloads and installs the relevant files for each version of lilypond into a separate directory, e.g. <code>~/lyp/packages/lilypond/2.19.31</code>. Once the files downloaded and copied, lyp creates a wrapper script at <code>~/bin/lilypond</code> (or any appropriate place depending on the OS).
 
-The wrapper script could also invoke a little helper script to automatically select the correct version of lilypond according to the <code>\version</code> in the <code>.ly</code> source file. But maybe this would introduce usability problems, where users would expect the system to run whatever version they set using lypack.
+The wrapper script could also invoke a little helper script to automatically select the correct version of lilypond according to the <code>\version</code> in the <code>.ly</code> source file. But maybe this would introduce usability problems, where users would expect the system to run whatever version they set using lyp.
 
 #### Dealing with a pre-existing installation
 
-Lypack should also be able to use the pre-existing installation of lilypond, in a similar fashion to how rvm does this, so:
+Lyp should also be able to use the pre-existing installation of lilypond, in a similar fashion to how rvm does this, so:
 
 ```bash
-lypack use lilypond@system
+lyp use lilypond@system
 ```
 
 should use the system installed version of lilypond.
 
-#### How lypack installs itself into the user's environment
+#### How lyp installs itself into the user's environment
 
-When lypack is installed or invoked for the first time, it adds the following to the user's <code>~/.bash_profile</code> file:
+When lyp is installed or invoked for the first time, it adds the following to the user's <code>~/.bash_profile</code> file:
 
 ```bash
-export PATH="$HOME/.lypack/bin:$PATH"
+export PATH="$HOME/.lyp/bin:$PATH"
 ```
 
-It also makes sure lypack itself (along with its ruby environment and dependencies - if installed as a standalone release) is installed under <code>~/.lypack/system</code> (that is, it copies itself into <code>~/.lypack/system</code>, then executes itself from there. This should also give us the ability to add a <code>lypack update self</code> in order to update the lypack code.
+It also makes sure lyp itself (along with its ruby environment and dependencies - if installed as a standalone release) is installed under <code>~/.lyp/system</code> (that is, it copies itself into <code>~/.lyp/system</code>, then executes itself from there. This should also give us the ability to add a <code>lyp update self</code> in order to update the lyp code.
 
-The <code>~/.lypack/bin</code> should contain the following:
+The <code>~/.lyp/bin</code> should contain the following:
 
-- <code>lypack</code>, which is a symlink to <code>~/.lypack/system/bin/lypack</code>
-- <code>lilypond</code>, which is a symlink to <code>~/.lypack/system/bin/lilypond</code>, the lilypond binary wrapper that performs the dependency resolution etc.
-
-
+- <code>lyp</code>, which is a symlink to <code>~/.lyp/system/bin/lyp</code>
+- <code>lilypond</code>, which is a symlink to <code>~/.lyp/system/bin/lilypond</code>, the lilypond binary wrapper that performs the dependency resolution etc.
