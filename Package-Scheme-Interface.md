@@ -55,31 +55,31 @@ In addition to the above commands, lyp also provides a few utility Scheme proced
 - `lyp:join-path` joins multiple strings into a complete path:
 
 ```scheme
-(lyp:join-path "a" "b" "c")
+(lyp:join-path "a" "b" "c") ;=> "a/b/c"
 ```
 
 - `lyp:normalize-path` converts backslashes to forward slashes:
 
 ```scheme
-(lyp:normalize-path my-windows-path)
+(lyp:normalize-path "my\windows\path") ;=> "my/windows/path"
 ```
 
 - `lyp:split-path` splits a path into its parts:
 
 ```scheme
-(lyp:split-path "my/super/path")
+(lyp:split-path "my/super/path") ;=> '("my" "super" "path")
 ```
 
 - `lyp:absolute-path?` returns `#t` if the given path is absolute:
 
 ```scheme
-(lyp:absolute-path? "/my/absolute/path")
+(lyp:absolute-path? "/my/absolute/path") ;=> #t
 ```
 
 - `lyp:expand-path` returns an absolute path for the given path (relative to the current working directory):
 
 ```scheme
-(lyp:expand-path "relative/path")
+(lyp:expand-path "relative/path") ;=> "/my/current/directory/relative/path"
 ```
 
 - `lyp:load` loads a scheme source file using a relative path:
