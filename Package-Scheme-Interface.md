@@ -21,7 +21,7 @@ Before a package is loaded using its main entry point in the `package.ly` file, 
 \pinclude "inc/init.ly"
 ```
 
-- `\pcondInclude` loads a file only if the specified condition is [truthy](https://www.gnu.org/software/mit-scheme/documentation/mit-scheme-ref/True-and-False.html):
+- `\pcondInclude` loads a file only if the specified condition is [truthy](https://www.gnu.org/software/guile/manual/html_node/Booleans.html):
 
 ```lilypond
 % will never load
