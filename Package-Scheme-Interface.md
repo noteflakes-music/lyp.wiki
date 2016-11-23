@@ -2,69 +2,95 @@
 
 ### General
 
-- Scheme variables and functions should be namespaced, using the `lyp:` prefix
+- Scheme variables and functions are namespaced, using the `lyp:` prefix.
 
 ### Global variables
 
-lyp should set the following variables:
+Before a package is loaded using its main entry point in the `package.ly` file, lyp sets the following variables:
  
-- `lyp:current-package-dir` - the absolute directory name for the current package *being loaded*
+- `lyp:cwd` - the current working directory (reported by lyp)
 - `lyp:input-filename` - the absolute path of the input file
-- `lyp:input-dir` - the absolute path of the input file's directory
+- `lyp:input-dirname` - the absolute path of the input file's directory
+- `lyp:current-package-dir` - currently equal to `lyp:cwd`
 
-### Loading lilypond files from within packages
+### Loading lilypond include files from within packages
 
-Several options:
+- `\pinclude` loads a file using a relative path:
 
-- `\pinclude` with name-spaced includes, in the form `<package name>:<relative path>`:
+```lilypond
+\pinclude "inc/init.ly"
+```
 
-  ```lilypond
-  \pinclude "openlilylib:inc/init.ly"
-  ```
+- `\pcondInclude` loads a file only if the specified condition is [truthy](https://www.gnu.org/software/mit-scheme/documentation/mit-scheme-ref/True-and-False.html):
 
-- scheme function with two arguments `(lyp:include package relative-path)`
+```lilypond
+% will never load
+\pcondInclude (eq? (+ 2 2) 5) "inc/wontload.ly"
+```
 
-  ```lilypond
-  #(lyp:include "openlilylib" "inc/init.ly")
-  ```
+- `\pincludeOnce` ensures a file is loaded only once:
 
-- package-specific scheme function with a single argument `(lyp:<package>:include path)`
+```lilypond
+\pincludeOnce "myfile.ly"
+...
+\pincludeOnce "myfile.ly" % will not load again
+```
 
-  ```lilypond
-  #(lyp:openlilylib:include "inc/init.ly")
-  ```
+- `pcondIncludeOnce` ensures a file is loaded only once on condition:
 
-  This is done using a bit of evil eval:
+```lilypond
+\pcondIcludeOnce ##t "myfile.ly"
+...
+\pcondIncludeOnce ##t "myfile.ly" % will not load again
+```
 
-  ```lilypond
-  #(eval-string "(define (lyp:openlilylib:include path) (lyp:include \"openlilylib\" path))")
-  ```
+### Loading sub dependencies (external packages)
 
-- Or a non-lyp-namespaced scheme function: `(<package>:include path)``
+Sub dependencies can be loaded using the `\require` command, documented in the lyp [readme](https://github.com/noteflakes/lyp#readme).
 
-  ```lilypond
-  #(openlilylib:include "inc/init.ly")
-  ```
+### Scheme procedures
 
-### Loading scheme files from within packages
+In addition to the above commands, lyp also provides a few utility Scheme procedures:
 
-In a similar fashion:
+- `lyp:join-path` joins multiple strings into a complete path:
 
-- scheme function with two arguments `(lyp:load package relative-path)`
+```scheme
+(lyp:join-path "a" "b" "c")
+```
 
-  ```lilypond
-  #(lyp:load "openlilylib" "scm/init.scm")
-  ```
+- `lyp:normalize-path` converts backslashes to forward slashes:
 
-- package-specific scheme function with a single argument `(lyp:<package>:include path)`
+```scheme
+(lyp:normalize-path my-windows-path)
+```
 
-  ```lilypond
-  #(lyp:openlilylib:load "scm/init.scm")
-  ```
+- `lyp:split-path` splits a path into its parts:
 
-- Or a non-lyp-namespaced scheme function: `(<package>:load path)``
+```scheme
+(lyp:split-path "my/super/path")
+```
 
-  ```lilypond
-  #(openlilylib:load "scm/init.scm")
-  ```
+- `lyp:absolute-path?` returns `#t` if the given path is absolute:
+
+```scheme
+(lyp:absolute-path? "/my/absolute/path")
+```
+
+- `lyp:expand-path` returns an absolute path for the given path (relative to the current working directory):
+
+```scheme
+(lyp:expand-path "relative/path")
+```
+
+- `lyp:load` loads a scheme source file using a relative path:
+
+```scheme
+(lyp:load "src/wow.scm")
+```
+
+- `lyp:include` loads a lilypond include file using a relative path:
+
+```scheme
+(lyp:include "src/my.ly")
+```
 
