@@ -1,4 +1,4 @@
-## Package Scheme Interface
+## Package Scheme API
 
 ### General
 
@@ -94,3 +94,10 @@ In addition to the above commands, lyp also provides a few utility Scheme proced
 (lyp:include "src/my.ly")
 ```
 
+- `lyp:finalize` adds a Scheme proc to be called after the user's file has been processed.
+
+```scheme
+(lyp:finalize (lambda () (display "we're done!\n")))
+```
+
+(For example usage see the [assert](https://github.com/lyp-packages/assert/blob/master/assert.scm) package).
