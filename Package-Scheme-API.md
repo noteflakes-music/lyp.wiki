@@ -1,5 +1,3 @@
-## Package Scheme API
-
 ### General
 
 - Scheme variables and functions are namespaced, using the `lyp:` prefix.
