@@ -1,3 +1,3 @@
-Welcome to the lypack wiki!
+Welcome to the lyp wiki!
 
-- [[General-spec]]
+- [[Package Scheme API]]
