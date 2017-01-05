@@ -23,7 +23,7 @@ Before a package is loaded using its main entry point in the `package.ly` file, 
 
 ```lilypond
 % will never load
-\pcondInclude (eq? (+ 2 2) 5) "inc/wontload.ly"
+\pcondInclude #(eq? (+ 2 2) 5) "inc/wontload.ly"
 ```
 
 - `\pincludeOnce` ensures a file is loaded only once:
@@ -37,7 +37,7 @@ Before a package is loaded using its main entry point in the `package.ly` file, 
 - `pcondIncludeOnce` ensures a file is loaded only once on condition:
 
 ```lilypond
-\pcondIcludeOnce ##t "myfile.ly"
+\pcondIncludeOnce ##t "myfile.ly"
 ...
 \pcondIncludeOnce ##t "myfile.ly" % will not load again
 ```
